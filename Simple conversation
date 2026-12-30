@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030914">
+<title>J.A.R.V.I.S. AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #102b43, #030914 65%);
+    color: #d9f7ff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+header {
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    letter-spacing: 5px;
+    font-size: 24px;
+    color: #00d9ff;
+    text-shadow: 0 0 15px #00d9ff;
+    border-bottom: 1px solid #07506b;
+}
+
+.status {
+    color: #00ffae;
+    font-size: 12px;
+    margin-top: 12px;
+    letter-spacing: 3px;
+}
+
+.reactor {
+    width: 130px;
+    height: 130px;
+    margin: 25px auto;
+    border-radius: 50%;
+    border: 4px solid #00d9ff;
+    box-shadow: 0 0 20px #00d9ff, inset 0 0 20px #00d9ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulse 2s infinite;
+}
+
+.reactor div {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #00d9ff;
+    box-shadow: 0 0 35px #00d9ff;
+}
+
+@keyframes pulse {
+    50% {
+        box-shadow: 0 0 40px #00d9ff,
+                    inset 0 0 35px #00d9ff;
+    }
+}
+
+main {
+    width: 92%;
+    max-width: 650px;
+}
+
+.chat {
+    height: 350px;
+    overflow-y: auto;
+    background: rgba(0, 15, 30, 0.8);
+    border: 1px solid #087a9b;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 0 15px #003e59;
+}
+
+.message {
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 9px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.jarvis {
+    background: #06283b;
+    border-left: 3px solid #00d9ff;
+}
+
+.user {
+    background: #102d42;
+    border-right: 3px solid #00ffae;
+    text-align: right;
+}
+
+.controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    background: #061827;
+    border: 1px solid #087a9b;
+    border-radius: 8px;
+    padding: 14px;
+    color: white;
+    outline: none;
+}
+
+button {
+    background: #063e58;
+    color: #00e5ff;
+    border: 1px solid #00d9ff;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:active {
+    background: #087a9b;
+}
+
+.mic {
+    width: 100%;
+    margin-top: 10px;
+    padding: 15px;
+}
+
+footer {
+    color: #547b91;
+    font-size: 11px;
+    margin: 20px;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>J.A.R.V.I.S.</header>
+<div class="status" id="status">SYSTEM ONLINE</div>
+
+<div class="reactor">
+    <div></div>
+</div>
+
+<main>
+    <div class="chat" id="chat">
+        <div class="message jarvis">
+            <b>J.A.R.V.I.S.</b><br>
+            Good evening, Sir. All systems are online.
+            How may I assist you?
+        </div>
+    </div>
+
+    <div class="controls">
+        <input id="userInput"
+               placeholder="Talk to JARVIS, Sir..."
+               autocomplete="off">
+        <button onclick="sendMessage()">SEND</button>
+    </div>
+
+    <button class="mic" onclick="startListening()">
+        🎙 ACTIVATE MICROPHONE
+    </button>
+</main>
+
+<footer>PERSONAL AI ASSISTANT • MARK II</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("userInput");
+const statusText = document.getElementById("status");
+
+let conversation = [];
+
+function addMessage(text, sender) {
+    const message = document.createElement("div");
+    message.className = "message " + sender;
+
+    const heading = document.createElement("b");
+    heading.textContent =
+        sender === "jarvis" ? "J.A.R.V.I.S." : "SIR";
+
+    const content = document.createElement("div");
+    content.textContent = text;
+
+    message.appendChild(heading);
+    message.appendChild(document.createElement("br"));
+    message.appendChild(content);
+
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-GB";
+    speech.rate = 0.92;
+    speech.pitch = 0.8;
+    speech.volume = 1;
+
+    const voices = speechSynthesis.getVoices();
+    const britishVoice = voices.find(v =>
+        v.lang.toLowerCase().includes("en-gb") &&
+        /male|daniel|george/i.test(v.name)
+    ) || voices.find(v =>
+        v.lang.toLowerCase().includes("en-gb")
+    );
+
+    if (britishVoice) speech.voice = britishVoice;
+
+    speechSynthesis.speak(speech);
+}
+
+function getReply(question) {
+    const q = question.toLowerCase().trim();
+
+    if (/^(hi|hello|hey|good morning|good evening)/i.test(q)) {
+        return "Hello, Sir. It is good to hear from you. How can I help?";
+    }
+
+    if (q.includes("how are you")) {
+        return "I am functioning perfectly, Sir. Thank you for asking.";
+    }
+
+    if (q.includes("your name") || q.includes("who are you")) {
+        return "I am JARVIS, your personal artificial intelligence assistant.";
+    }
+
+    if (q.includes("who created you")) {
+        return "I was created to assist you, Sir.";
+    }
+
+    if (q.includes("time")) {
+        return "The current time is " +
+            new Date().toLocaleTimeString("en-IN");
+    }
+
+    if (q.includes("date") || q.includes("today")) {
+        return "Today is " +
+            new Date().toLocaleDateString("en-IN", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            });
+    }
+
+    if (q.includes("thank")) {
+        return "You're most welcome, Sir. Always at your service.";
+    }
+
+    if (q.includes("joke")) {
+        return "Why did the computer go to the doctor? Because it had a virus, Sir.";
+    }
+
+    if (q.includes("help")) {
+        return "Certainly, Sir. You can ask me simple questions, greetings, the current time, date, or request a joke.";
+    }
+
+    if (q.includes("bye") || q.includes("goodbye")) {
+        return "Until next time, Sir. JARVIS standing by.";
+    }
+
+    if (q.includes("jarvis")) {
+        return "Yes, Sir. I am listening.";
+    }
+
+    return "I understand your question, Sir, but my basic knowledge system does not have that answer yet. An AI connection will allow me to answer a much wider range of questions.";
+}
+
+function sendMessage() {
+    const question = input.value.trim();
+    if (!question) return;
+
+    addMessage(question, "user");
+    conversation.push({role: "user", content: question});
+    input.value = "";
+
+    statusText.textContent = "PROCESSING REQUEST...";
+
+    setTimeout(() => {
+        const answer = getReply(question);
+
+        addMessage(answer, "jarvis");
+        conversation.push({role: "assistant", content: answer});
+
+        speak(answer);
+        statusText.textContent = "SYSTEM ONLINE";
+    }, 400);
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") sendMessage();
+});
+
+function startListening() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        addMessage(
+            "Sir, speech recognition is not supported in this browser. Please try a supported browser.",
+            "jarvis"
+        );
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    statusText.textContent = "LISTENING...";
+
+    recognition.onresult = function(event) {
+        input.value = event.results[0][0].transcript;
+        sendMessage();
+    };
+
+    recognition.onerror = function() {
+        statusText.textContent = "MICROPHONE ERROR";
+    };
+
+    recognition.onend = function() {
+        if (statusText.textContent === "LISTENING...") {
+            statusText.textContent = "SYSTEM ONLINE";
+        }
+    };
+
+    recognition.start();
+}
+
+if ("speechSynthesis" in window) {
+    speechSynthesis.onvoiceschanged = () => {};
+}
+</script>
+
+</body>
+</html>
