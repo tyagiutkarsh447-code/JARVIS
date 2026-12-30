@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020812">
+<title>J.A.R.V.I.S.</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #020812;
+  color: #b8efff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px;
+  border-bottom: 1px solid #123c54;
+}
+
+.logo {
+  color: #4de4ff;
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-shadow: 0 0 15px #00cfff;
+}
+
+.status {
+  color: #00ffae;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+main {
+  text-align: center;
+  padding: 25px 18px;
+}
+
+.clock {
+  font-size: 34px;
+  letter-spacing: 3px;
+  color: #8ceaff;
+}
+
+.date {
+  font-size: 12px;
+  color: #4d91ad;
+  margin-top: 8px;
+}
+
+.reactor {
+  width: 230px;
+  height: 230px;
+  margin: 40px auto 30px;
+  border: 2px solid #00cfff;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 0 25px #008cbb,
+              inset 0 0 25px #008cbb;
+  animation: pulse 2s infinite alternate;
+}
+
+.reactor:before {
+  content: "";
+  position: absolute;
+  width: 185px;
+  height: 185px;
+  border: 2px dashed #00cfff;
+  border-radius: 50%;
+  animation: rotate 12s linear infinite;
+}
+
+.reactor:after {
+  content: "";
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  border: 2px solid #47eaff;
+  border-radius: 50%;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  animation: rotate 5s linear infinite reverse;
+}
+
+.core {
+  width: 95px;
+  height: 95px;
+  border-radius: 50%;
+  background: radial-gradient(circle,#fff,#42e5ff,#006baf);
+  box-shadow: 0 0 40px #00cfff;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  from { box-shadow: 0 0 10px #00cfff; }
+  to { box-shadow: 0 0 35px #00cfff; }
+}
+
+h1 {
+  font-size: 30px;
+  letter-spacing: 8px;
+  color: #8ceaff;
+  text-shadow: 0 0 15px #00cfff;
+}
+
+.subtitle {
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #478ba9;
+}
+
+.panel {
+  background: #071727;
+  border: 1px solid #16445e;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 25px;
+  text-align: left;
+}
+
+.panel-title {
+  color: #36d9ff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+#response {
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 45px;
+}
+
+.mic {
+  width: 80px;
+  height: 80px;
+  margin: 28px auto 15px;
+  border-radius: 50%;
+  border: 2px solid #00cfff;
+  background: #06243a;
+  color: #6ceaff;
+  font-size: 30px;
+  box-shadow: 0 0 20px #008cbb;
+  cursor: pointer;
+}
+
+.mic.active {
+  background: #006080;
+  box-shadow: 0 0 35px #00cfff;
+}
+
+.input {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  background: #071a2b;
+  color: white;
+  border: 1px solid #176084;
+  border-radius: 8px;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+.send {
+  background: #087da3;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0 18px;
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.app {
+  background: #071727;
+  border: 1px solid #16435c;
+  padding: 18px 5px;
+  text-align: center;
+  color: #8ceaff;
+  text-decoration: none;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.app span {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  background: #071a2b;
+  color: #8ceaff;
+  border: 1px solid #176084;
+  border-radius: 8px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #28627d;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">J.A.R.V.I.S.</div>
+  <div class="status">● ONLINE</div>
+</header>
+
+<main>
+
+<div class="clock" id="clock"></div>
+<div class="date" id="date"></div>
+
+<div class="reactor">
+  <div class="core"></div>
+</div>
+
+<h1>JARVIS</h1>
+<div class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+
+<div class="panel">
+  <div class="panel-title">SYSTEM MESSAGE</div>
+  <div id="response">
+    Good evening, Sir. JARVIS is online.
+    How may I assist you?
+  </div>
+</div>
+
+<button class="mic" id="mic" onclick="listen()">🎙</button>
+
+<div class="subtitle" id="micStatus">
+  TAP TO ACTIVATE VOICE
+</div>
+
+<div class="input">
+  <input id="command" placeholder="Give me a command, Sir..."
+  onkeydown="if(event.key==='Enter')sendCommand()">
+  <button class="send" onclick="sendCommand()">SEND</button>
+</div>
+
+<div class="panel">
+  <div class="panel-title">VOICE SETTINGS</div>
+  <select id="voices" onchange="changeVoice()">
+    <option value="">Loading voices...</option>
+  </select>
+</div>
+
+<div class="panel">
+  <div class="panel-title">APPLICATIONS</div>
+  <div class="apps">
+    <a class="app" href="https://google.com"><span>🔍</span>Google</a>
+    <a class="app" href="https://youtube.com"><span>▶️</span>YouTube</a>
+    <a class="app" href="https://instagram.com"><span>📸</span>Instagram</a>
+    <a class="app" href="https://calendar.google.com"><span>📅</span>Calendar</a>
+    <a class="app" href="https://open.spotify.com"><span>🎵</span>Spotify</a>
+    <a class="app" href="https://gmail.com"><span>✉️</span>Gmail</a>
+  </div>
+</div>
+
+</main>
+
+<footer>
+STARK INDUSTRIES © 2026 | J.A.R.V.I.S.
+</footer>
+
+<script>
+let selectedVoice = null;
+
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("en-IN");
+
+  document.getElementById("date").textContent =
+    now.toDateString();
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  const select = document.getElementById("voices");
+
+  select.innerHTML = "";
+
+  voices.forEach((voice, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    select.appendChild(option);
+  });
+
+  const british = voices.findIndex(v =>
+    v.lang === "en-GB"
+  );
+
+  if (british >= 0) {
+    select.value = british;
+    selectedVoice = voices[british];
+  }
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function changeVoice() {
+  const voices = speechSynthesis.getVoices();
+  selectedVoice = voices[
+    document.getElementById("voices").value
+  ];
+  speak("Voice configuration updated, Sir.");
+}
+
+function speak(text) {
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.rate = 0.88;
+  speech.pitch = 0.85;
+  speech.volume = 1;
+
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+  }
+
+  speechSynthesis.speak(speech);
+}
+
+function reply(text) {
+  document.getElementById("response").textContent = text;
+  speak(text);
+}
+
+function sendCommand() {
+  const input = document.getElementById("command");
+  const command = input.value.trim().toLowerCase();
+
+  if (!command) return;
+
+  input.value = "";
+
+  document.getElementById("response").textContent =
+    "Processing your command, Sir...";
+
+  if (command.includes("hello") ||
+      command.includes("hi jarvis")) {
+    reply("Hello, Sir. It is a pleasure to assist you.");
+  }
+
+  else if (command.includes("your name")) {
+    reply("I am JARVIS, your personal AI assistant.");
+  }
+
+  else if (command.includes("time")) {
+    reply("The current time is " +
+      new Date().toLocaleTimeString());
+  }
+
+  else if (command.includes("date")) {
+    reply("Today is " + new Date().toDateString());
+  }
+
+  else if (command.includes("youtube")) {
+    reply("Opening YouTube, Sir.");
+    window.open("https://youtube.com", "_blank");
+  }
+
+  else if (command.includes("google")) {
+    reply("Opening Google, Sir.");
+    window.open("https://google.com", "_blank");
+  }
+
+  else if (command.includes("instagram")) {
+    reply("Opening Instagram, Sir.");
+    window.open("https://instagram.com", "_blank");
+  }
+
+  else if (command.includes("calendar")) {
+    reply("Opening your calendar, Sir.");
+    window.open("https://calendar.google.com", "_blank");
+  }
+
+  else if (command.includes("spotify")) {
+    reply("Opening Spotify, Sir.");
+    window.open("https://open.spotify.com", "_blank");
+  }
+
+  else if (command.includes("who are you")) {
+    reply("I am JARVIS. Your personal digital assistant, always ready to help.");
+  }
+
+  else if (command.includes("thank")) {
+    reply("You're welcome, Sir. Always at your service.");
+  }
+
+  else {
+    reply("I am listening, Sir. However, I need an AI connection to understand more complex questions.");
+  }
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    reply("Voice recognition is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  const mic = document.getElementById("mic");
+
+  recognition.onstart = () => {
+    mic.classList.add("active");
+    document.getElementById("micStatus").textContent =
+      "LISTENING, SIR...";
+  };
+
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    document.getElementById("command").value = text;
+    sendCommand();
+  };
+
+  recognition.onerror = () => {
+    document.getElementById("micStatus").textContent =
+      "VOICE ERROR - TRY AGAIN";
+  };
+
+  recognition.onend = () => {
+    mic.classList.remove("active");
+    document.getElementById("micStatus").textContent =
+      "TAP TO ACTIVATE VOICE";
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
