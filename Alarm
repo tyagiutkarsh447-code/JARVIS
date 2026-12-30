@@ -1,0 +1,35 @@
+async function jarvisSetAlarm(command) {
+
+    const match = command.match(
+        /(?:set|wake me up at|set an alarm for)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i
+    );
+
+    if (!match) {
+        speak("Certainly, Sir. What time should I set the alarm for?");
+        return;
+    }
+
+    let hour = Number(match[1]);
+    const minute = Number(match[2] || 0);
+    const period = (match[3] || "").toLowerCase();
+
+    if (period === "pm" && hour < 12) hour += 12;
+    if (period === "am" && hour === 12) hour = 0;
+
+    if (hour > 23 || minute > 59) {
+        speak("That is not a valid time, Sir.");
+        return;
+    }
+
+    speak("Certainly, Sir. Opening your phone's alarm settings.");
+
+    const intent =
+      "intent:#Intent;" +
+      "action=android.intent.action.SET_ALARM;" +
+      "i.android.intent.extra.alarm.HOUR=" + hour + ";" +
+      "i.android.intent.extra.alarm.MINUTES=" + minute + ";" +
+      "S.android.intent.extra.alarm.MESSAGE=JARVIS;" +
+      "end";
+
+    window.location.href = intent;
+}
